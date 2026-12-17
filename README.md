@@ -24,11 +24,14 @@ python3 -m http.server -d web 8080
    clasp login
    ```
    Si es la primera vez, activa la API de Apps Script en <https://script.google.com/home/usersettings>.
-2. Crear el Sheet con su script y subir el código:
+2. Crear el Sheet con su script y subir el código (desde la raíz del repo):
    ```bash
    clasp create --type sheets --title "Secret Santa Familia" --rootDir apps-script
+   git checkout -- apps-script/appsscript.json   # clasp lo reemplaza por uno genérico
+   rm -f apps-script/Code.js                     # archivo de relleno que crea clasp
    npm run gas:push
    ```
+   `.clasp.json` (con el id del script) queda en la raíz y está en `.gitignore`.
 3. Abrir el Sheet (el link lo imprime `clasp create`), recargar y usar **🎅 Secret Santa → Configurar hoja**. La primera vez Google pide autorizar el script.
 4. Publicar la Web App: en el editor de Apps Script (**Extensiones → Apps Script**) → **Implementar → Nueva implementación → Aplicación web**, ejecutar como *yo*, acceso *cualquier persona*. Copia la URL que termina en `/exec`.
 5. Pegar esa URL en `web/js/config.mjs` (`API_URL`) y publicar (push a `main`).

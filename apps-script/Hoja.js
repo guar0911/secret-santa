@@ -59,13 +59,20 @@ function leerParticipantes_() {
   return { hoja: hoja, col: col, filas: filas };
 }
 
+/** Config clave → valor; `<clave>_texto` es lo que muestra la hoja (fecha y moneda con su formato y zona horaria). */
 function leerConfig_() {
   const hoja = libro_().getSheetByName(HOJA_CONFIG);
   const config = {};
-  if (!hoja) return config;
-  for (const [clave, valor] of hoja.getDataRange().getValues()) {
-    if (clave) config[String(clave).trim().toLowerCase()] = valor;
-  }
+  if (!hoja || !hoja.getLastRow()) return config;
+  const rango = hoja.getRange(1, 1, hoja.getLastRow(), 2);
+  const valores = rango.getValues();
+  const mostrados = rango.getDisplayValues();
+  valores.forEach(([clave, valor], i) => {
+    if (!clave) return;
+    const k = String(clave).trim().toLowerCase();
+    config[k] = valor;
+    config[k + '_texto'] = String(mostrados[i][1]).trim();
+  });
   return config;
 }
 
@@ -81,13 +88,6 @@ function esVerdadero_(v) {
   return v === true || String(v).trim().toUpperCase() === 'TRUE';
 }
 
-function formatearFecha_(v) {
-  if (v instanceof Date) {
-    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'd/M/yyyy');
-  }
-  return String(v || '').trim();
-}
-
 /** Adaptador para manejarSolicitud(). */
 function crearAdaptadorHoja() {
   const datos = leerParticipantes_();
@@ -98,9 +98,9 @@ function crearAdaptadorHoja() {
     config: () => {
       const c = leerConfig_();
       return {
-        evento: String(c.evento || '').trim(),
-        fecha: formatearFecha_(c.fecha),
-        presupuesto: String(c.presupuesto || '').trim(),
+        evento: c.evento_texto || '',
+        fecha: c.fecha_texto || '',
+        presupuesto: c.presupuesto_texto || '',
         sorteoHecho: esVerdadero_(c.sorteo_hecho),
       };
     },
@@ -195,8 +195,11 @@ function ejecutarSorteo_() {
   const config = leerConfig_();
   const url = String(config.url_pagina || CONFIG_DEFAULT[4][1]).trim();
   const plantilla = String(config.mensaje || CONFIG_DEFAULT[3][1]);
+  const usados = {};
   for (const f of filas) {
-    const token = f.token || Utilities.getUuid().replace(/-/g, '');
+    // Una fila copiada puede traer el token de otra persona: se le da uno nuevo.
+    const token = f.token && !usados[f.token] ? f.token : Utilities.getUuid().replace(/-/g, '');
+    usados[token] = true;
     const link = url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + token;
     const tel = normalizarTelefono_(f.telefono);
     const mensaje = plantilla.replace(/\{nombre\}/g, f.nombre).replace(/\{link\}/g, link);

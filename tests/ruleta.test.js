@@ -47,3 +47,14 @@ test('limpiarToken deja solo el token alfanumérico inicial', async () => {
   assert.equal(limpiarToken(null), '');
   assert.equal(limpiarToken(''), '');
 });
+
+test('radioInicioTexto deja espacio para la letra en segmentos angostos', async () => {
+  const { radioInicioTexto } = await import('../web/js/ruleta.mjs');
+  // Pocos segmentos: el texto empieza justo después del centro.
+  assert.equal(radioInicioTexto(157, 8, 22), 157 * 0.2);
+  // Muchos segmentos: el arco donde empieza el texto mide al menos la altura de la letra.
+  for (const total of [20, 30, 40]) {
+    const r0 = radioInicioTexto(157, total, 11);
+    assert.ok(r0 * ((2 * Math.PI) / total) >= 11, `total=${total} r0=${r0}`);
+  }
+});

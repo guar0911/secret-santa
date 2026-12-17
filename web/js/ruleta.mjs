@@ -15,6 +15,14 @@ export function anguloObjetivo(indice, total, anguloActual, vueltas, jitter) {
   return base + Math.ceil((minimo - base) / DOS_PI) * DOS_PI;
 }
 
+/**
+ * Radio donde empiezan los nombres: después del centro y, en segmentos angostos,
+ * donde el arco del segmento ya mide al menos la altura de la letra.
+ */
+export function radioInicioTexto(radio, total, tamFuente) {
+  return Math.max(radio * 0.2, (tamFuente * 1.05) / ((2 * Math.PI) / total));
+}
+
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
 /** Ajusta el texto al espacio: primero baja la fuente hasta `minimo`, luego recorta con "…". */
@@ -67,7 +75,7 @@ export function crearRuleta(canvas, nombres, opciones = {}) {
     ctx.fill();
 
     const tamFuente = Math.max(11, Math.min(22, (lado * 0.55) / Math.max(total, 4)));
-    const anchoTexto = radio - 14 - radio * 0.2;
+    const anchoTexto = radio - 14 - radioInicioTexto(radio, total, tamFuente);
     for (let i = 0; i < total; i++) {
       // Evita que el último segmento repita color con el primero.
       const color = total > 1 && total % 3 === 1 && i === total - 1 ? COLORES[1] : COLORES[i % 3];

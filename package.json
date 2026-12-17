@@ -5,6 +5,6 @@
   "scripts": {
     "test": "node --test tests/",
     "gas:build": "cp shared/sorteo.js apps-script/Sorteo.js",
-    "gas:push": "npm run gas:build && cd apps-script && clasp push"
+    "gas:push": "npm run gas:build && clasp push --force"
   }
 }
