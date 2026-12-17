@@ -104,3 +104,39 @@ test('error si no hay solución', () => {
   assert.equal(r.ok, false);
   assert.match(r.error, /\bA\b/);
 });
+
+test('datosMapa arma un ciclo con la cadena completa', () => {
+  const { datosMapa } = require('../shared/sorteo.js');
+  const m = datosMapa([
+    { nombre: 'Ana', leToca: 'Luis' },
+    { nombre: 'Luis', leToca: 'Pedro' },
+    { nombre: 'Pedro', leToca: 'Ana' },
+  ]);
+  assert.deepEqual(m.ciclos, [['Ana', 'Luis', 'Pedro']]);
+  assert.deepEqual(m.preasignados, []);
+  assert.deepEqual(m.sinAsignar, []);
+});
+
+test('datosMapa separa varios ciclos y marca preasignaciones', () => {
+  const { datosMapa } = require('../shared/sorteo.js');
+  const m = datosMapa([
+    { nombre: 'A', leToca: 'B', preasignadoA: ' b ' },
+    { nombre: 'B', leToca: 'A' },
+    { nombre: 'C', leToca: 'D' },
+    { nombre: 'D', leToca: 'E' },
+    { nombre: 'E', leToca: 'C' },
+  ]);
+  assert.deepEqual(m.ciclos, [['A', 'B'], ['C', 'D', 'E']]);
+  assert.deepEqual(m.preasignados, [['A', 'B']]);
+});
+
+test('datosMapa reporta filas sin le_toca y no inventa ciclos', () => {
+  const { datosMapa } = require('../shared/sorteo.js');
+  const m = datosMapa([
+    { nombre: 'Ana', leToca: 'Luis' },
+    { nombre: 'Luis', leToca: '' },
+    { nombre: 'Pedro', leToca: 'Ana' },
+  ]);
+  assert.deepEqual(m.ciclos, []);
+  assert.deepEqual(m.sinAsignar, ['Luis']);
+});

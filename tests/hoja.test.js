@@ -68,3 +68,19 @@ test('visto dos veces conserva primera_vista y cuenta ambas', () => {
   assert.equal(hojas.Participantes.data[1][COL.vistas], 2);
   assert.equal(get({ t }).primeraVez, false);
 });
+
+test('generar sorteo abre el mapa con los ciclos', () => {
+  const { ctx, dialogos } = hojaConParticipantes([['Ana'], ['Luis'], ['Pedro']]);
+  ctx.generarSorteo();
+  assert.equal(dialogos.length, 1);
+  assert.match(dialogos[0].titulo, /Sorteo listo/);
+  const datos = JSON.parse(dialogos[0].datos);
+  assert.equal(datos.ciclos.flat().length, 3);
+});
+
+test('ver mapa sin sorteo avisa en vez de abrir el diálogo', () => {
+  const { ctx, dialogos, alertas } = hojaConParticipantes([['Ana'], ['Luis']]);
+  ctx.verMapa();
+  assert.equal(dialogos.length, 0);
+  assert.match(alertas.at(-1), /todavía no hay sorteo/i);
+});

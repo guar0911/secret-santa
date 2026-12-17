@@ -46,11 +46,13 @@ function crearHoja(nombre) {
 function cargarGas() {
   const hojas = {};
   const alertas = [];
+  const dialogos = [];
   const ui = {
     alert: (...a) => { alertas.push(a.filter((x) => typeof x === 'string').join(' | ')); return 'YES'; },
     ButtonSet: { OK: 1, YES_NO: 2 },
     Button: { YES: 'YES' },
     createMenu() { return this; },
+    showModalDialog: (html, titulo) => dialogos.push({ titulo, datos: html.datos }),
   };
   const ctx = {
     console,
@@ -64,6 +66,12 @@ function cargarGas() {
         return b;
       },
     },
+    HtmlService: {
+      createTemplateFromFile: () => {
+        const t = { evaluate: () => ({ datos: t.datos, setWidth() { return this; }, setHeight() { return this; } }) };
+        return t;
+      },
+    },
     Utilities: { getUuid: () => crypto.randomUUID() },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 1 } },
@@ -75,7 +83,7 @@ function cargarGas() {
     vm.runInContext(fs.readFileSync(path.join(DIR, f), 'utf8'), ctx, { filename: f });
   }
   const get = (params) => JSON.parse(ctx.doGet({ parameter: params }));
-  return { ctx, hojas, alertas, get };
+  return { ctx, hojas, alertas, dialogos, get };
 }
 
 /** Configura la hoja y llena participantes: filas = [[nombre, telefono, preasignado_a, no_puede_tocarle], ...] */

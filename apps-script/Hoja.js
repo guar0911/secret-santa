@@ -156,7 +156,7 @@ function generarSorteo() {
     ui.alert('El sorteo ya está hecho. Si nadie ha abierto su link todavía, usa "Rehacer sorteo".');
     return;
   }
-  if (ejecutarSorteo_()) ui.alert('🎁 ¡Sorteo listo! Envía cada link desde la columna whatsapp.');
+  if (ejecutarSorteo_()) verMapa('🎁 ¡Sorteo listo! Así quedaron los regalos');
 }
 
 function rehacerSorteo() {
@@ -168,7 +168,7 @@ function rehacerSorteo() {
   }
   const r = ui.alert('Rehacer sorteo', 'Se calcula un sorteo nuevo. Los links ya enviados siguen funcionando. ¿Continuar?', ui.ButtonSet.YES_NO);
   if (r !== ui.Button.YES) return;
-  if (ejecutarSorteo_()) ui.alert('🎁 Sorteo rehecho.');
+  if (ejecutarSorteo_()) verMapa('🎁 Sorteo rehecho. Así quedaron los regalos');
 }
 
 function reiniciarVistas() {
@@ -181,6 +181,21 @@ function reiniciarVistas() {
     hoja.getRange(f.fila, col.vistas + 1).clearContent();
   }
   ui.alert('Vistas reiniciadas.');
+}
+
+/** Diálogo con el mapa de quién le regala a quién (solo lo ve el organizador). */
+function verMapa(titulo) {
+  const ui = SpreadsheetApp.getUi();
+  const filas = leerParticipantes_().filas;
+  if (!esVerdadero_(leerConfig_().sorteo_hecho) || !filas.some((f) => f.leToca)) {
+    ui.alert('Todavía no hay sorteo. Usa "Generar sorteo" primero.');
+    return;
+  }
+  const plantilla = HtmlService.createTemplateFromFile('Mapa');
+  // JSON seguro dentro de <script>: sin "<" literal.
+  plantilla.datos = JSON.stringify(datosMapa(filas)).replace(/</g, '\\u003c');
+  const html = plantilla.evaluate().setWidth(820).setHeight(700);
+  ui.showModalDialog(html, typeof titulo === 'string' ? titulo : '🗺️ Mapa de regalos');
 }
 
 /** Calcula y escribe el sorteo. Devuelve false (y avisa) si no se pudo. */

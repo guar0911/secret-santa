@@ -52,6 +52,7 @@ Las columnas grises las llena el sistema: `token`, `le_toca`, `link` y `whatsapp
 | Configurar hoja | Crea pestañas y columnas que falten |
 | Generar sorteo | Calcula todo el sorteo una sola vez |
 | Rehacer sorteo | Sorteo nuevo con los mismos links; solo si nadie ha abierto el suyo |
+| Ver mapa de regalos | Diagrama de quién le regala a quién (se abre solo al generar o rehacer) |
 | Reiniciar vistas | Para pruebas: todos vuelven a ver la ruleta |
 
 Si cambias el código del Apps Script, súbelo y actualiza la implementación (la URL `/exec` no cambia):

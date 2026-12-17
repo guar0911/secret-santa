@@ -17,6 +17,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Generar sorteo', 'generarSorteo')
     .addItem('Rehacer sorteo', 'rehacerSorteo')
+    .addItem('Ver mapa de regalos', 'verMapa')
     .addSeparator()
     .addItem('Reiniciar vistas (pruebas)', 'reiniciarVistas')
     .addToUi();

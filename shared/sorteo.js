@@ -115,4 +115,43 @@ function sortear(participantes, random) {
   return { ok: true, asignaciones };
 }
 
-if (typeof module !== 'undefined') module.exports = { sortear, normalizarNombre };
+/**
+ * Datos para el mapa de regalos del organizador.
+ * @param {Array<{nombre: string, leToca: string, preasignadoA?: string}>} filas
+ * @returns {{ciclos: string[][], preasignados: string[][], sinAsignar: string[]}}
+ */
+function datosMapa(filas) {
+  const porClave = {};
+  for (const f of filas) porClave[normalizarNombre(f.nombre)] = f.nombre;
+  const receptor = {};
+  const preasignados = [];
+  const sinAsignar = [];
+  for (const f of filas) {
+    const r = porClave[normalizarNombre(f.leToca)];
+    if (!r) {
+      sinAsignar.push(f.nombre);
+      continue;
+    }
+    receptor[f.nombre] = r;
+    if (normalizarNombre(f.preasignadoA) !== '' && porClave[normalizarNombre(f.preasignadoA)] === r) {
+      preasignados.push([f.nombre, r]);
+    }
+  }
+  // Recorrer cada cadena; solo cuenta como ciclo si vuelve a quien empezó.
+  const visto = {};
+  const ciclos = [];
+  for (const f of filas) {
+    if (visto[f.nombre]) continue;
+    const cadena = [];
+    let actual = f.nombre;
+    while (actual && !visto[actual] && cadena.indexOf(actual) === -1) {
+      cadena.push(actual);
+      actual = receptor[actual];
+    }
+    cadena.forEach((n) => (visto[n] = true));
+    if (actual === f.nombre) ciclos.push(cadena);
+  }
+  return { ciclos, preasignados, sinAsignar };
+}
+
+if (typeof module !== 'undefined') module.exports = { sortear, normalizarNombre, datosMapa };

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@700;800&display=swap">
+  <style>
+    :root {
+      --noche: #0b1a33;
+      --noche-2: #142a52;
+      --rojo: #c0392b;
+      --verde: #1e7b4a;
+      --dorado: #d4a017;
+      --dorado-claro: #f4d35e;
+      --crema: #fff8e7;
+      --suave: #c9d4ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px 16px 18px;
+      background: linear-gradient(180deg, var(--noche-2), var(--noche));
+      color: var(--crema);
+      font-family: Nunito, system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .nombre { font: 800 14px Nunito, system-ui, sans-serif; fill: var(--crema); }
+    .nodo { fill: var(--noche-2); stroke: var(--dorado); stroke-width: 2; }
+    .flecha { fill: none; stroke: var(--crema); stroke-width: 2; opacity: .85; }
+    .flecha.pre { stroke: var(--dorado-claro); stroke-dasharray: 6 5; opacity: 1; }
+    .titulo-ciclo { font: 700 22px 'Mountains of Christmas', serif; fill: var(--dorado-claro); }
+    .leyenda { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; font-size: 13px; color: var(--suave); }
+    .leyenda span::before { content: ''; display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--crema); }
+    .leyenda .pre::before { border-top: 2px dashed var(--dorado-claro); }
+    ol { margin: 12px 0 0; padding: 0; list-style: none; }
+    li { margin: 6px 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 248, 231, .06); line-height: 1.6; overflow-wrap: anywhere; }
+    li b { color: var(--dorado-claro); }
+    .aviso { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(192, 57, 43, .3); border: 1px solid var(--rojo); }
+  </style>
+</head>
+<body>
+  <div class="leyenda" aria-hidden="true"><span>regala a</span><span class="pre">preasignado</span></div>
+  <svg id="mapa" role="img" aria-label="Mapa de quién le regala a quién"></svg>
+  <ol id="cadenas"></ol>
+  <script>
+    const DATOS = <?!= datos ?>;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.getElementById('mapa');
+    const esPre = (a, b) => DATOS.preasignados.some(([x, y]) => x === a && y === b);
+
+    function el(tag, attrs, padre) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      (padre || svg).appendChild(e);
+      return e;
+    }
+
+    // Una celda por ciclo; los ciclos grandes ocupan toda la fila.
+    const ANCHO = 780;
+    const ciclos = DATOS.ciclos.slice().sort((a, b) => b.length - a.length);
+    const columnas = ciclos.length === 1 ? 1 : ciclos.length <= 4 ? 2 : 3;
+    const celda = ANCHO / columnas;
+    const alturaCelda = (n) => Math.min(560, Math.max(220, celda * (columnas === 1 ? 0.72 : 0.8)));
+
+    const defs = el('defs', {});
+    for (const [id, color] of [['punta', '#fff8e7'], ['punta-pre', '#f4d35e']]) {
+      const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0 0 L10 5 L0 10 z', fill: color }, m);
+    }
+
+    let y = 0;
+    ciclos.forEach((ciclo, i) => {
+      const col = i % columnas;
+      if (col === 0 && i > 0) y += alturaCelda(ciclos[i - 1].length);
+      const alto = alturaCelda(ciclo.length);
+      const cx = celda * col + celda / 2;
+      const cy = y + alto / 2 + (ciclos.length > 1 ? 12 : 0);
+      const radio = Math.min(celda, alto) / 2 - 58;
+      if (ciclos.length > 1) {
+        el('text', { x: cx, y: y + 22, 'text-anchor': 'middle', class: 'titulo-ciclo' }).textContent = `Grupo ${i + 1}`;
+      }
+
+      const n = ciclo.length;
+      const pos = ciclo.map((_, k) => {
+        const a = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+        return [cx + Math.cos(a) * radio, cy + Math.sin(a) * radio];
+      });
+      const capaFlechas = el('g', {});
+      const nodos = ciclo.map((nombre, k) => {
+        const g = el('g', {});
+        const t = el('text', { x: pos[k][0], y: pos[k][1] + 5, 'text-anchor': 'middle', class: 'nombre' }, g);
+        t.textContent = nombre.length > 18 ? nombre.slice(0, 17) + '…' : nombre;
+        const w = t.getComputedTextLength() + 22;
+        const rect = el('rect', { x: pos[k][0] - w / 2, y: pos[k][1] - 15, width: w, height: 30, rx: 15, class: 'nodo' }, g);
+        g.insertBefore(rect, t);
+        return { w, h: 30 };
+      });
+
+      // Punto donde la línea centro→centro sale del rectángulo redondeado del nodo.
+      const borde = (k, dx, dy) => {
+        const { w, h } = nodos[k];
+        const s = Math.min((w / 2 + 6) / Math.abs(dx || 1e-9), (h / 2 + 6) / Math.abs(dy || 1e-9));
+        return [pos[k][0] + dx * s, pos[k][1] + dy * s];
+      };
+
+      ciclo.forEach((dador, k) => {
+        const j = (k + 1) % n;
+        const receptor = ciclo[j];
+        const [x1, y1] = pos[k];
+        const [x2, y2] = pos[j];
+        // Curva hacia afuera del círculo (con 2 personas, una curva a cada lado).
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        let ox = mx - cx, oy = my - cy;
+        const largo = Math.hypot(ox, oy) || 1;
+        const empuje = n === 2 ? radio * 0.55 : radio * 0.12;
+        if (n === 2) { ox = -(y2 - y1); oy = x2 - x1; }
+        const norma = Math.hypot(ox, oy) || largo;
+        const qx = mx + (ox / norma) * empuje, qy = my + (oy / norma) * empuje;
+        const [ax, ay] = borde(k, qx - x1, qy - y1);
+        const [bx, by] = borde(j, qx - x2, qy - y2);
+        const pre = esPre(dador, receptor);
+        el('path', { d: `M${ax} ${ay} Q${qx} ${qy} ${bx} ${by}`, class: 'flecha' + (pre ? ' pre' : ''), 'marker-end': `url(#${pre ? 'punta-pre' : 'punta'})` }, capaFlechas);
+      });
+      if (col === columnas - 1 || i === ciclos.length - 1) {
+        svg.setAttribute('viewBox', `0 0 ${ANCHO} ${y + alto + (ciclos.length > 1 ? 12 : 0)}`);
+      }
+    });
+
+    const lista = document.getElementById('cadenas');
+    ciclos.forEach((ciclo, i) => {
+      const li = document.createElement('li');
+      if (ciclos.length > 1) {
+        const b = document.createElement('b');
+        b.textContent = `Grupo ${i + 1}: `;
+        li.append(b);
+      }
+      [...ciclo, ciclo[0]].forEach((nombre, k, todos) => {
+        li.append(nombre);
+        if (k < todos.length - 1) li.append(esPre(nombre, todos[k + 1]) ? ' ⇢📌 ' : ' → ');
+      });
+      lista.append(li);
+    });
+    if (DATOS.sinAsignar.length) {
+      const p = document.createElement('p');
+      p.className = 'aviso';
+      p.textContent = `Sin asignar (no salen en el mapa): ${DATOS.sinAsignar.join(', ')}. Vuelve a generar el sorteo.`;
+      document.body.append(p);
+    }
+  </script>
+</body>
+</html>
