@@ -3,7 +3,7 @@
   "private": true,
   "description": "Secret Santa familiar con ruleta navideña y Google Sheets",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "gas:build": "cp shared/sorteo.js apps-script/Sorteo.js",
     "gas:push": "npm run gas:build && clasp push --force"
   }
