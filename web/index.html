@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🎅 Secret Santa en familia</title>
+  <meta name="description" content="Abre tu link y descubre a quién le regalas">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1a33">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🎅 Secret Santa en familia">
+  <meta property="og:description" content="Abre tu link y descubre a quién le regalas">
+  <meta property="og:image" content="https://guar0911.github.io/secret-santa/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+
+  <ul class="luces" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <button id="sonido" class="sonido" type="button" aria-pressed="false">
+    <span aria-hidden="true">🔇</span> <span class="sonido-texto">Activar sonido</span>
+  </button>
+
+  <main id="app">
+    <p class="evento" id="evento">Secret Santa en familia</p>
+
+    <section id="cargando" class="estado" role="status" aria-live="polite">
+      <div class="adorno" aria-hidden="true">🎁</div>
+      <p>Preparando la magia…</p>
+    </section>
+
+    <section id="error" class="estado tarjeta" role="alert" hidden>
+      <div class="adorno" aria-hidden="true">🦌</div>
+      <h1 id="error-titulo">Ups…</h1>
+      <p id="error-texto"></p>
+      <button id="reintentar" class="boton" type="button" hidden>Intentar de nuevo</button>
+    </section>
+
+    <section id="juego" class="estado" hidden>
+      <h1 class="saludo">¡Hola, <span id="nombre"></span>! <span aria-hidden="true">🎄</span></h1>
+      <p class="intro" id="intro">Llegó el momento de descubrir a quién le vas a regalar este año.</p>
+      <div class="ruleta">
+        <div class="puntero" aria-hidden="true"></div>
+        <canvas id="ruleta" role="img" aria-label="Ruleta con los nombres de la familia"></canvas>
+      </div>
+      <button id="girar" class="boton boton-grande" type="button">Girar la ruleta</button>
+    </section>
+
+    <section id="resultado" class="estado tarjeta resultado" hidden aria-live="polite">
+      <div class="adorno moño" aria-hidden="true">🎁</div>
+      <p class="kicker" id="resultado-kicker">¡Te tocó regalarle a…!</p>
+      <h1 class="ganador" id="ganador" tabindex="-1"></h1>
+      <ul class="detalles" id="detalles"></ul>
+      <p class="secreto">Shhh… es un secreto <span aria-hidden="true">🤫</span></p>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.mjs"></script>
+</body>
+</html>
