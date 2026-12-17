@@ -15,7 +15,9 @@ test('generar sorteo escribe token, le_toca, link y whatsapp', () => {
   for (const f of filas) assert.match(f[COL.token], /^[0-9a-f]{32}$/);
   assert.equal(filas[1][COL.leToca], 'Ana');
   assert.match(filas[0][COL.link], /^https:\/\/guar0911\.github\.io\/secret-santa\/\?t=[0-9a-f]{32}$/);
-  assert.match(filas[0][COL.whatsapp], /^=HYPERLINK\("https:\/\/wa\.me\/18095551234\?text=/);
+  const wa = hojas.Participantes.richText['2,10'];
+  assert.equal(filas[0][COL.whatsapp], '📲 Enviar a Ana', 'texto plano, sin fórmula');
+  assert.match(wa.url, /^https:\/\/wa\.me\/18095551234\?text=/);
   assert.equal(filas[1][COL.whatsapp], '(sin teléfono)');
   assert.equal(get({ t: filas[0][COL.token] }).ok, true);
 });

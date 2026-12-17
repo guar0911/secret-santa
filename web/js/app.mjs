@@ -81,6 +81,9 @@ function prepararJuego(datos) {
 
 async function iniciar() {
   mostrar('cargando');
+  const texto = $('cargando').querySelector('p');
+  texto.textContent = 'Preparando la magia…';
+  const lento = setTimeout(() => (texto.textContent = 'Santa está revisando su lista… un momentito 🎅'), 5000);
   let datos;
   try {
     datos = await obtener(token);
@@ -88,6 +91,8 @@ async function iniciar() {
     if (!(e instanceof ErrorDeRed)) console.error(e);
     mostrarError('RED');
     return;
+  } finally {
+    clearTimeout(lento);
   }
   if (!datos.ok) {
     mostrarError(datos.codigo);

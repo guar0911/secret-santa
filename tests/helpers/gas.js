@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const DIR = path.join(__dirname, '..', '..', 'apps-script');
 
 function crearHoja(nombre) {
-  const s = { nombre, data: [], display: {} };
+  const s = { nombre, data: [], display: {}, richText: {} };
   const celda = (r, c) => {
     while (s.data.length < r) s.data.push([]);
     const fila = s.data[r - 1];
@@ -26,6 +26,7 @@ function crearHoja(nombre) {
     setValues(v) { v.forEach((fila, i) => fila.forEach((x, j) => { celda(r + i, c + j)[c + j - 1] = x; delete s.display[`${r + i},${c + j}`]; })); return this; },
     setValue(x) { celda(r, c)[c - 1] = x; delete s.display[`${r},${c}`]; return this; },
     setFormula(x) { celda(r, c)[c - 1] = x; return this; },
+    setRichTextValue(rt) { celda(r, c)[c - 1] = rt.texto; s.richText[`${r},${c}`] = rt; return this; },
     clearContent() { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) celda(r + i, c + j)[c + j - 1] = ''; return this; },
     setFontWeight() { return this; }, setBackground() { return this; }, setFontColor() { return this; }, setNumberFormat() { return this; },
   });
@@ -57,6 +58,11 @@ function cargarGas() {
       getActiveSpreadsheet: () => ({ getSheetByName: (n) => hojas[n] || null, insertSheet: (n) => (hojas[n] = crearHoja(n)) }),
       flush() {},
       getUi: () => ui,
+      newRichTextValue: () => {
+        const rt = {};
+        const b = { setText: (t) => { rt.texto = t; return b; }, setLinkUrl: (u) => { rt.url = u; return b; }, build: () => rt };
+        return b;
+      },
     },
     Utilities: { getUuid: () => crypto.randomUUID() },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },

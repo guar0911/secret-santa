@@ -54,4 +54,10 @@ Las columnas grises las llena el sistema: `token`, `le_toca`, `link` y `whatsapp
 | Rehacer sorteo | Sorteo nuevo con los mismos links; solo si nadie ha abierto el suyo |
 | Reiniciar vistas | Para pruebas: todos vuelven a ver la ruleta |
 
-Si cambias el código del Apps Script, vuelve a correr `npm run gas:push` y crea una nueva versión de la implementación (**Implementar → Gestionar implementaciones → Editar → Nueva versión**) para que la URL `/exec` use el código nuevo.
+Si cambias el código del Apps Script, súbelo y actualiza la implementación (la URL `/exec` no cambia):
+
+```bash
+npm run gas:push
+clasp create-version "descripción"
+clasp update-deployment <deploymentId> -V <número de versión>   # ids: clasp list-deployments
+```

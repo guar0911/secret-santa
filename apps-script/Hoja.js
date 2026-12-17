@@ -208,8 +208,12 @@ function ejecutarSorteo_() {
     hoja.getRange(f.fila, col.le_toca + 1).setValue(resultado.asignaciones[f.nombre]);
     hoja.getRange(f.fila, col.link + 1).setValue(link);
     const celda = hoja.getRange(f.fila, col.whatsapp + 1);
-    if (whatsapp) celda.setFormula(`=HYPERLINK("${whatsapp.replace(/"/g, '""')}", "📲 Enviar a ${f.nombre.replace(/"/g, '""')}")`);
-    else celda.setValue('(sin teléfono)');
+    // Link en la celda (no fórmula): HYPERLINK da #ERROR! con URLs largas.
+    if (whatsapp) {
+      celda.setRichTextValue(SpreadsheetApp.newRichTextValue().setText(`📲 Enviar a ${f.nombre}`).setLinkUrl(whatsapp).build());
+    } else {
+      celda.setValue('(sin teléfono)');
+    }
   }
   escribirConfig_('sorteo_hecho', true);
   SpreadsheetApp.flush();
